@@ -1,0 +1,660 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Complaints</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Body & Font */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f0f2f7;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: linear-gradient(180deg, #667eea, #764ba2);
+      color: #fff;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      padding: 25px 15px;
+      overflow-y: auto;
+      box-shadow: 3px 0 15px rgba(0,0,0,0.07);
+      transition: all 0.3s ease;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 35px;
+      font-size: 22px;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .sidebar .nav-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 8px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-weight: 500; /* Changed from 500 */
+      font-size: 15px;
+      position: relative;
+    }
+
+    .sidebar .nav-btn:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .sidebar .nav-btn.active {
+      background: #fff;
+      color: #667eea;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Topbar */
+    .topbar {
+      margin-left: 220px;
+      padding: 20px 25px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e0e0e0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar h1 {
+      font-size: 24px;
+      color: #333;
+      margin: 0;
+    }
+
+    .hamburger {
+      display: none; /* Hidden by default, shown in media query */
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 5px;
+      color: #667eea;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 220px;
+      padding: 25px;
+    }
+
+    .section-title {
+      margin-bottom: 20px;
+      font-size: 22px;
+      color: #333;
+    }
+
+    /* Complaint card */
+    .complaint-card {
+      background: #fff;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: box-shadow 0.3s ease;
+      border-left: 5px solid #ffc107; /* Default for 'Submitted' */
+    }
+
+    .complaint-card:hover {
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Change border color for resolved complaints */
+    .complaint-card[data-status="Resolved"] {
+      border-left-color: #28a745;
+    }
+
+    .complaint-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .complaint-card p {
+      margin: 5px 0 15px 0;
+      color: #666;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .status {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: inline-block;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .status.Submitted {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status.Resolved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .media-preview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-height: 350px;
+      margin-top: 12px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Media preview */
+    .media-preview img, .media-preview video {
+      max-width: 100%;
+      max-height: 350px;
+      height: auto;
+      width: auto;
+      object-fit: contain;
+      margin: 0;
+    }
+
+    /* Resolve button */
+    .resolve-btn {
+      margin-top: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg,#667eea,#764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .resolve-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+    }
+
+    /* Responsive */
+    @media(max-width: 992px) {
+      .sidebar {
+        width: 220px;
+      }
+      .main { margin-left: 220px; padding: 20px; }
+      .topbar { margin-left: 220px; }
+    }
+
+    @media(max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        z-index: 200;
+        left: -220px;
+        transition: left 0.3s ease;
+      }
+      .sidebar.active {
+        left: 0;
+      }
+      .main { margin-left: 0; padding: 15px; }
+      .topbar { margin-left: 0; padding: 15px; }
+      .hamburger {
+        display: block;
+      }
+    }
+
+  </style>
+</head>
+<body>
+    Sidebar 
+  <div class="sidebar" id="sidebar">
+    <h2>Admin Panel</h2>
+    <button class="nav-btn active" onclick="filterComplaints(event, 'all')">All Complaints</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'PWD')">Public Works</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'ELEC')">Street Lights</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'SWM')">Solid Waste</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'WS')">Water Supply</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'SD')">Drainage</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'PFT')">Parks & Trees</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'HLT')">Health</button>
+  </div>
+
+  <!-- Topbar 
+  <div class="topbar">
+    <h1>📋 View Complaints</h1>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </div>
+
+  <!-- Main content 
+  <div class="main" id="mainContent">
+    <h2 class="section-title">Complaints Dashboard</h2>
+    <div class="complaints-container" id="complaintsContainer">
+
+      <% if (!complaints || complaints.length === 0) { %>
+        <p class="empty" style="text-align: center; color: #777; font-size: 1.1rem; padding: 40px;">No complaints received yet.</p>
+      <% } else { %>
+        <% complaints.forEach(c => { %>
+          <div class="complaint-card" data-category="<%= c.category || '' %>">
+            <h3><%= c.name || 'Unknown' %> (#<%= c.id %>)</h3>
+            <span class="status <%= c.status || 'Submitted' %>"><%= (c.status || 'Submitted').toUpperCase() %></span>
+            <p><%= c.description || 'No description' %></p>
+
+            <div class="media-preview">
+              <% if (c.image_path) { %>
+                <% if (c.image_path.endsWith(".mp4")) { %>
+                  <video src="<%= c.image_path %>" controls></video>
+                <% } else { %>
+                  <img src="<%= c.image_path %>" alt="Media">
+                <% } %>
+              <% } %>
+            </div>
+
+            <% if ((c.status || 'Submitted') !== "Resolved") { %>
+              <button class="resolve-btn" onclick="markResolved('<%= c.id %>')">Mark as Resolved</button>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("active");
+    }
+
+    function filterComplaints(event, dept) {
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      event.target.classList.add("active");
+
+      document.querySelectorAll(".complaint-card").forEach(card => {
+        const cardCategory = card.dataset.category;
+        card.style.display = (dept === "all" || cardCategory.startsWith(dept)) ? "block" : "none";
+      });
+
+      if (window.innerWidth <= 768) document.getElementById("sidebar").classList.remove("active");
+    }
+
+    function markResolved(id) {
+      fetch(`/mark-resolved/${id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      })
+      .then(res => res.json())
+      .then(data => { if(data.success){ alert('Complaint updated!'); window.location.reload(); } })
+      .catch(err => console.error(err));
+    }
+  </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Complaints</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========== Global Styles ========== */
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #eef2f7, #f9f9fb);
+      color: #333;
+    }
+
+    h1, h2, h3 { margin: 0; font-weight: 600; }
+    p { margin: 0; line-height: 1.6; }
+
+    /* ========== Sidebar ========== */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #667eea, #764ba2);
+      color: #fff;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      padding: 25px 15px;
+      overflow-y: auto;
+      box-shadow: 3px 0 20px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+      letter-spacing: 1px;
+      animation: fadeInDown 0.6s ease;
+    }
+
+    .nav-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateX(5px);
+    }
+    .nav-btn.active {
+      background: #fff;
+      color: #667eea;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* ========== Topbar ========== */
+    .topbar {
+      margin-left: 240px;
+      padding: 18px 25px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e0e0e0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .topbar h1 { font-size: 24px; color: #444; }
+
+    .hamburger {
+      display: none;
+      font-size: 26px;
+      border: none;
+      background: none;
+      color: #667eea;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .hamburger:hover { transform: rotate(90deg); }
+
+    /* ========== Main Content ========== */
+    .main {
+      margin-left: 240px;
+      padding: 25px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    .section-title::after {
+      content: "";
+      position: absolute;
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      left: 0;
+      bottom: -8px;
+      border-radius: 2px;
+    }
+
+    /* ========== Complaint Cards ========== */
+    .complaint-card {
+      background: #fff;
+      padding: 20px;
+      margin: 0 auto 25px;
+      width: 80%;
+      border-radius: 14px;
+      border-left: 5px solid #ffc107;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.6s ease;
+    }
+    .complaint-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .complaint-card[data-status="Resolved"] {
+      border-left-color: #28a745;
+    }
+
+    .complaint-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    .complaint-card p { font-size: 15px; color: #555; }
+
+    .location-info {
+      font-size: 14px;
+      color: #555;
+      margin-top: 10px;
+    }
+    .location-info a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .location-info a:hover {
+      text-decoration: underline;
+    }
+    /* Status Badge */
+    .status {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .status.Submitted {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status.Resolved {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    /* Media Preview */
+    .media-preview {
+      margin-top: 12px;
+      background: #fafafa;
+      border-radius: 8px;
+      border: 1px solid #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-height: 320px;
+      overflow: hidden;
+    }
+    .media-preview img, .media-preview video {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+    }
+
+    /* Buttons */
+    .resolve-btn {
+      margin-top: 14px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .resolve-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 5px 18px rgba(102,126,234,0.5);
+    }
+
+    /* ========== Animations ========== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== Responsive ========== */
+    @media(max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        left: -240px;
+        transition: left 0.3s ease;
+      }
+      .sidebar.active { left: 0; }
+      .main { margin-left: 0; padding: 18px; }
+      .topbar { margin-left: 0; padding: 15px; }
+      .hamburger { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <h2>Admin Panel</h2>
+    <button class="nav-btn active" onclick="filterComplaints(event, 'all')">All Complaints</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'PWD')">Public Works</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'ELEC')">Street Lights</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'SWM')">Solid Waste</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'WS')">Water Supply</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'SD')">Drainage</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'PFT')">Parks & Trees</button>
+    <button class="nav-btn" onclick="filterComplaints(event, 'HLT')">Health</button>
+    <a href="/map-view" target="_blank" class="nav-btn" style="text-decoration: none; display: block;">🗺️ View on Map</a>
+  </div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <h1>📋 View Complaints</h1>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="mainContent">
+    <h2 class="section-title">Complaints Dashboard</h2>
+    <div class="complaints-container" id="complaintsContainer">
+      <% if (!complaints || complaints.length === 0) { %>
+        <p style="text-align:center; color:#777; font-size:1.1rem; padding:40px;">
+          No complaints received yet.
+        </p>
+      <% } else { %>
+        <% complaints.forEach(c => { %>
+          <div class="complaint-card" data-category="<%= c.category || '' %>" data-status="<%= c.status || 'Submitted' %>">
+            <h3><%= c.subject || 'Unknown' %> (#<%= c.id %>)</h3>
+            <span class="status <%= c.status || 'Submitted' %>"><%= (c.status || 'Submitted').toUpperCase() %></span>
+            <p><%= c.description || 'No description' %></p>
+
+            <% if (c.location) { %>
+              <p class="location-info">
+                <strong>📍 Location:</strong> 
+                <a href="https://www.google.com/maps?q=<%= c.location.replace(/Lat:\s*|Lng:\s*/g, '') %>" target="_blank" title="View on Google Maps">
+                  <%= c.location %>
+                </a>
+              </p>
+            <% } %>
+
+            <div class="media-preview">
+              <% if (c.image_path) { %>
+                <% if (c.image_path.endsWith(".mp4")) { %>
+                  <video src="<%= c.image_path %>" controls></video>
+                <% } else { %>
+                  <img src="<%= c.image_path %>" alt="Media">
+                <% } %>
+              <% } %>
+            </div>
+
+            <% if ((c.status || 'Submitted') !== "Resolved") { %>
+              <button class="resolve-btn" onclick="markResolved('<%= c.id %>')">Mark as Resolved</button>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- Contact Messages Section -->
+    <h2 class="section-title" style="margin-top: 50px; border-top: 2px solid #eee; padding-top: 25px;">Contact Us Messages</h2>
+    <div class="messages-container">
+      <% if (!contactMessages || contactMessages.length === 0) { %>
+        <p style="text-align:center; color:#777; font-size:1.1rem; padding:40px;">
+          No contact messages received yet.
+        </p>
+      <% } else { %>
+        <% contactMessages.forEach(msg => { %>
+          <div class="complaint-card">
+            <h3>From: <%= msg.name %> &lt;<%= msg.email %>&gt;</h3>
+            <p style="white-space: pre-wrap; background: #f9f9f9; padding: 10px; border-radius: 8px;"><%= msg.message %></p>
+            <small style="display: block; text-align: right; color: #888; margin-top: 10px;">
+              Received on: <%= new Date(msg.created_at).toLocaleString() %>
+            </small>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("active");
+    }
+    function filterComplaints(event, dept) {
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      event.target.classList.add("active");
+      document.querySelectorAll(".complaint-card").forEach(card => {
+        const cardCategory = card.dataset.category;
+        card.style.display = (dept === "all" || cardCategory.startsWith(dept)) ? "block" : "none";
+      });
+      if (window.innerWidth <= 768) document.getElementById("sidebar").classList.remove("active");
+    }
+    function markResolved(id) {
+      fetch(`/mark-resolved/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+      .then(res => res.json())
+      .then(data => { if(data.success){ alert('✅ Complaint marked as resolved!'); window.location.reload(); } })
+      .catch(err => console.error(err));
+    }
+  </script>
+</body>
+</html>

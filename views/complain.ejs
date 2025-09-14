@@ -1,0 +1,264 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Complain Dashboard</title>
+  <style>
+    /* 🌐 Reset & Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* 🌐 Header */
+    header {
+      background: #1976d2;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    header .logo {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header .logo img {
+      height: 60px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    /* 🌐 Navigation */
+    nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      background: #0d47a1;
+      color: #ffeb3b;
+    }
+
+    /* 🌐 Main Section */
+    main {
+      flex: 1;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    main h1 {
+      color: #1976d2;
+      margin-bottom: 15px;
+    }
+
+    main p {
+      margin-bottom: 30px;
+      font-size: 18px;
+      color: #555;
+    }
+
+    /* 🌐 Cards */
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #1976d2;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+
+    .card:hover {
+      background: #e3f2fd;
+      transform: translateY(-6px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 🌐 Footer */
+    footer {
+      background: #1976d2;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: auto;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="https://jharkhand.gov.in/Content/images/logo.png" alt="Government of Jharkhand Logo">
+      <h1>Jharkhand Complaint Portal</h1>
+    </div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/complain">New Complaint</a>
+      <a href="/adminLogin">Admin Login</a>
+      <a href="/userLogin">User Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Report a Locality Complaint</h1>
+    <p>Please select a category to proceed with your complaint.</p>
+
+    <div class="cards">
+      <div class="card" onclick="openForm('Water Problem')">💧 Water Problem</div>
+      <div class="card" onclick="openForm('Drainage Issue')">🚰 Drainage Issue</div>
+      <div class="card" onclick="openForm('Electricity Problem')">⚡ Electricity Problem</div>
+    </div>
+  </main>
+
+  <script>
+    function openForm(category) {
+      // go to complain form with category in query
+      window.location.href = '/complainform?category=' + encodeURIComponent(category);
+    }
+  </script>
+
+  <footer>
+    <p>&copy; 2024 Government of Jharkhand. All rights reserved.</p>
+  </footer>
+</body>
+</html>  -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Locality Complaint Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      color: #fff;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .card {
+      background: #fff;
+      color: #333;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      padding: 20px;
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+    }
+
+    .card img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📢 Report a Locality Complaint Issue</h1>
+
+  <div class="cards">
+    <div class="card" onclick="goToPage('Water Problem')">
+      <img src="https://cdn-icons-png.flaticon.com/512/7281/7281891.png" alt="form.html">
+      <h3>Water Problem</h3>
+    </div>
+    <div class="card" onclick="goToPage('Drainage Issue')">
+      <img src="https://cdn-icons-png.flaticon.com/512/979/979585.png" alt="Drain">
+      <h3>Drainage Issue</h3>
+    </div>
+    <div class="card" onclick="goToPage('PFT')">
+      <img src="https://cdn-icons-png.flaticon.com/512/4276/4276310.png" alt="Tree Fall">
+      <h3>Tree Fall</h3>
+    </div>
+    <div class="card" onclick="goToPage('PWD')">
+      <img src="https://cdn-icons-png.flaticon.com/512/3143/3143460.png" alt="Potholes">
+      <h3>Potholes</h3>
+    </div>
+    <div class="card" onclick="goToPage('ELEC')">
+      <img src="https://cdn-icons-png.flaticon.com/512/2718/2718224.png" alt="Streetlight">
+      <h3>Streetlight</h3>
+    </div>
+    <div class="card" onclick="goToPage('SWM')">
+      <img src="https://cdn-icons-png.flaticon.com/512/620/620851.png" alt="Trash Bin">
+      <h3>Overflow Trash Bin</h3>
+    </div>
+    <div class="card" onclick="goToPage('healthComplain')">
+      <img src="https://cdn-icons-png.flaticon.com/512/2966/2966489.png" alt="Health Issues">
+      <h3>Health Issues</h3>
+    </div>
+  </div>
+
+  <script>
+    function goToPage(category) {
+       window.location.href = "/complainform?category=" + encodeURIComponent(category);
+      //  window.location.href = "/healthComplain?category=" +encodeURIComponent(category);
+    }
+  </script>
+</body>
+</html>

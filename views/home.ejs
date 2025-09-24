@@ -579,6 +579,57 @@
       from { transform: rotateY(0deg); }
       to   { transform: rotateY(360deg); }
     }
+
+    /* === Additional Responsive Styles for Mobile === */
+    @media (max-width: 768px) {
+      /* Solutions Timeline: Stack items vertically */
+      #solutions .timeline::after {
+        left: 20px; /* Move line to the left */
+      }
+      #solutions .timeline-item {
+        width: 100%;
+        padding-left: 60px; /* Space for icon and line */
+        padding-right: 15px;
+        left: 0 !important; /* Reset horizontal positioning */
+        text-align: left !important; /* Align all text to the left */
+      }
+      #solutions .timeline-item.left::before,
+      #solutions .timeline-item.right::before {
+        left: 8px; /* Align icons with the line */
+        transform: translateX(0);
+      }
+
+      /* 3D Image Slider: Make it smaller on mobile */
+      #imageSlider .slider {
+        width: 220px;
+        height: 220px;
+      }
+      #imageSlider .carousel img {
+        width: 200px;
+        height: 130px;
+        top: 45px;
+        transform: rotateY(var(--rotateY)) translateZ(250px); /* Use a smaller radius */
+      }
+
+      /* Map Iframe: Ensure it fits the container */
+      #features .map-preview iframe {
+        width: 100%;
+        height: 100%;
+      }
+      #features .map-preview > div {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Data Table: Add horizontal scroll for small screens */
+      .data-table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+      }
+      .data-table-container table {
+        min-width: 600px; /* Prevent columns from getting too squished */
+      }
+    }
   </style>
 </head>
 <body>
@@ -596,16 +647,16 @@
     </div>
     <div class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></div>
     <div class="menu" id="menu">
-      <a href="#home" data-translate-key="nav_home">Home</a>
-      <a href="/userLogin" data-translate-key="nav_user_login">User Login</a>
-      <a href="/adminLogin" data-translate-key="nav_admin_login" >Admin Login</a>
-      <a href="#features" data-translate-key="nav_features">Features</a>
-      <a href="#solutions" data-translate-key="nav_solutions">Solutions</a>
-      <a href="/complain" data-translate-key="nav_complain"> Complain</a>
-      <a href="/trackStatus" data-translate-key="nav_track_status">Track Status</a>
-      <a href="#aboutUs" data-translate-key="nav_about_us">About Us</a>
-      <a href="/contactus" data-translate-key="nav_contactus">Contact Us</a>
-      <a href="fetchDetail" data-translate-key="nav_fetch_detail">Fetch</a>
+      <a href="#home" data-translate-key="home">Home</a>
+      <a href="/complain" data-translate-key="complain"> Complain</a>
+      <a href="/trackStatus" data-translate-key="Trackstatus">Track Status</a>
+      <a href="/adminLogin" data-translate-key="admin_login" >Admin Login</a>
+      <a href="/contractor" data-translate-key="contractor">Contractor</a>
+      <a href="#features" data-translate-key="features">Features</a>
+      <a href="#solutions" data-translate-key="solutions">Solutions</a>
+      <a href="#aboutUs" data-translate-key="aboutus">About Us</a>
+      <!-- <a href="fetchDetail" data-translate-key="fetchdetail">Fetch</a> -->
+      <a href="/contactus" data-translate-key="contactus">Contact Us</a>
       <div class="language-selector">
         <select id="language-switcher" onchange="changeLanguage(this.value)"><option value="en">English</option><option value="hi">Hindi</option><option value="bh">Bhojpuri</option><option value="bn">Bengali</option></select>
       </div>
@@ -751,23 +802,25 @@
 
   <h3 style="color:white;" data-translate-key="datatable_title">Data Table of Complain : </h3>
   <br>
-  <div style="width: 100%; max-width: 1500px; background: #fff; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
-      <thead style="background: #0078D7; color: rgb(219, 199, 199);">
-        <tr>
-          <th style="padding: 14px; font-size: 18px; border: black;" data-translate-key="datatable_total">Total Received Problems</th>
-          <th style="padding: 14px; font-size: 18px; border: black;" data-translate-key="datatable_solved">Solved Problems</th>
-          <th style="padding: 14px; font-size: 18px; border: black;" data-translate-key="datatable_pending">Pending Problems</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr style="background: #480f0f;">
-          <td data-label="Total Received" style="padding: 14px; font-size: 18px;">0</td>
-          <td data-label="Solved" style="padding: 14px; font-size: 18px;">0</td>
-          <td data-label="Pending" style="padding: 14px; font-size: 18px;">0</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="data-table-container" style="width: 100%; max-width: 1200px; background: rgba(0,0,0,0.7); border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden; padding: 20px;">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: center; min-width: 500px;">
+        <thead style="background: #0078D7; color: white;">
+          <tr>
+            <th style="padding: 14px; font-size: 16px;" data-translate-key="datatable_total">Total Received Problems</th>
+            <th style="padding: 14px; font-size: 16px;" data-translate-key="datatable_solved">Solved Problems</th>
+            <th style="padding: 14px; font-size: 16px;" data-translate-key="datatable_pending">Pending Problems</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background: rgba(255,255,255,0.1);">
+            <td data-label="Total Received" style="padding: 14px; font-size: 18px;"><%= stats.total %></td>
+            <td data-label="Solved" style="padding: 14px; font-size: 18px;"><%= stats.resolved %></td>
+            <td data-label="Pending" style="padding: 14px; font-size: 18px;"><%= stats.pending %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <!-- About Us Section with Slider -->
@@ -900,7 +953,7 @@
     // --- Language Translation Script ---
     const translations = {
       en: {
-        nav_home: 'Home', nav_user_login: 'User Login', nav_admin_login: 'Admin Login', nav_features: 'Features', nav_solutions: 'Solutions', nav_complain: 'Complain', nav_track_status: 'Track Status', nav_about_us: 'About Us', nav_contact_us: 'Contact Us',
+        nav_home: 'Home', nav_user_login: 'User Login', nav_admin_login: 'Admin Login', nav_contractor: 'Contractor', nav_features: 'Features', nav_solutions: 'Solutions', nav_complain: 'Complain', nav_track_status: 'Track Status', nav_about_us: 'About Us', nav_contact_us: 'Contact Us',
         home_welcome: 'Welcome to SmartSeva', home_tagline: 'Your one-stop platform for efficient public service solutions.', home_mission_title: 'SmartSeva', home_mission_text: '"Our solution delivers a triple impact - socially empowering citizens, economically saving resources, and environmentally creating cleaner and greener communities."',
         features_title: '🌐 SmartSeva - Citizen Features',
         feature1_title: 'Easy Issue Reporting', feature1_desc: 'Submit complaints with photos, GPS location, text or voice notes.',
@@ -929,7 +982,7 @@
         footer_title: 'SmartSeva', footer_tagline: 'Empowering citizens with smart solutions for reporting and resolving civic issues efficiently.', footer_links_title: 'Quick Links', footer_copyright: '© 2025 SmartSeva. All Rights Reserved.'
       },
       hi: {
-        nav_home: 'होम', nav_user_login: 'उपयोगकर्ता लॉगिन', nav_admin_login: 'एडमिन लॉगिन', nav_features: 'विशेषताएँ', nav_solutions: 'समाधान', nav_complain: 'शिकायत करें', nav_track_status: 'स्थिति ट्रैक करें', nav_about_us: 'हमारे बारे में', nav_contact_us: 'संपर्क करें', nav_fetch_detail: 'विवरण प्राप्त करें',
+        nav_home: 'होम', nav_user_login: 'उपयोगकर्ता लॉगिन', nav_admin_login: 'एडमिन लॉगिन', nav_contractor: 'ठेकेदार', nav_features: 'विशेषताएँ', nav_solutions: 'समाधान', nav_complain: 'शिकायत करें', nav_track_status: 'स्थिति ट्रैक करें', nav_about_us: 'हमारे बारे में', nav_contact_us: 'संपर्क करें', nav_fetch_detail: 'विवरण प्राप्त करें',
         home_welcome: 'स्मार्टसेवा में आपका स्वागत है', home_tagline: 'कुशल सार्वजनिक सेवा समाधानों के लिए आपका वन-स्टॉप प्लेटफॉर्म।', home_mission_title: 'स्मार्टसेवा', home_mission_text: '" हमारा समाधान तिगुना प्रभाव डालता है - सामाजिक रूप से नागरिकों को सशक्त बनाना, आर्थिक रूप से संसाधनों की बचत करना, और पर्यावरणीय रूप से स्वच्छ और हरित समुदायों का निर्माण करना। "',
         features_title: '🌐 स्मार्टसेवा - नागरिक सुविधाएँ',
         feature1_title: 'आसान समस्या रिपोर्टिंग', feature1_desc: 'फोटो, जीपीएस लोकेशन, टेक्स्ट या वॉयस नोट्स के साथ शिकायतें दर्ज करें।',
@@ -958,7 +1011,7 @@
         footer_title: 'स्मार्टसेवा', footer_tagline: 'नागरिकों को नागरिक मुद्दों की रिपोर्टिंग और समाधान के लिए स्मार्ट समाधानों के साथ सशक्त बनाना।', footer_links_title: 'त्वरित लिंक्स', footer_copyright: '© 2025 स्मार्टसेवा। सर्वाधिकार सुरक्षित।'
       },
       bh: {
-        nav_home: 'घर', nav_user_login: 'यूजर लॉगिन', nav_admin_login: 'एडमिन लॉगिन', nav_features: 'विशेषता', nav_solutions: 'समाधान', nav_complain: 'शिकायत करीं', nav_track_status: 'स्थिति ट्रैक करीं', nav_about_us: 'हमनी के बारे में', nav_contact_us: 'संपर्क करीं', nav_fetch_detail: 'विवरण ले आईं',
+        nav_home: 'घर', nav_user_login: 'यूजर लॉगिन', nav_admin_login: 'एडमिन लॉगिन', nav_contractor: 'ठेकेदार', nav_features: 'विशेषता', nav_solutions: 'समाधान', nav_complain: 'शिकायत करीं', nav_track_status: 'स्थिति ट्रैक करीं', nav_about_us: 'हमनी के बारे में', nav_contact_us: 'संपर्क करीं', nav_fetch_detail: 'विवरण ले आईं',
         home_welcome: 'स्मार्टसेवा में राउर स्वागत बा', home_tagline: 'कुशल सार्वजनिक सेवा समाधान खातिर राउर वन-स्टॉप प्लेटफॉर्म।', home_mission_title: 'स्मार्टसेवा', home_mission_text: '"हमनी के समाधान तिगुना असर डाले ला - सामाजिक रूप से नागरिकन के मजबूत बनावेला, आर्थिक रूप से संसाधन बचावेला, अउरी पर्यावरण के हिसाब से साफ-सुथरा अउरी हरियर समुदाय बनावेला।"',
         features_title: '🌐 स्मार्टसेवा - नागरिक सुविधा',
         feature1_title: 'आसान समस्या रिपोर्टिंग', feature1_desc: 'फोटो, जीपीएस लोकेशन, टेक्स्ट भा वॉयस नोट के साथ शिकायत भेजीं।',
@@ -973,7 +1026,7 @@
         footer_title: 'स्मार्टसेवा', footer_tagline: 'नागरिकन के नागरिक समस्या के रिपोर्टिंग आ समाधान खातिर स्मार्ट समाधान से सशक्त बनावल।', footer_links_title: 'तुरंत लिंक', footer_copyright: '© 2025 स्मार्टसेवा। सभे अधिकार सुरक्षित बा।'
       },
       bn: {
-        nav_home: 'হোম', nav_user_login: 'ব্যবহারকারী লগইন', nav_admin_login: 'অ্যাডমিন লগইন', nav_features: 'বৈশিষ্ট্য', nav_solutions: 'সমাধান', nav_complain: 'অভিযোগ', nav_track_status: 'স্ট্যাটাস ট্র্যাক', nav_about_us: 'আমাদের সম্পর্কে', nav_contact_us: 'যোগাযোগ', nav_fetch_detail: 'বিবরণ আনুন',
+        nav_home: 'হোম', nav_user_login: 'ব্যবহারকারী লগইন', nav_admin_login: 'অ্যাডমিন লগইন', nav_contractor: 'ঠিকাদার', nav_features: 'বৈশিষ্ট্য', nav_solutions: 'সমাধান', nav_complain: 'অভিযোগ', nav_track_status: 'স্ট্যাটাস ট্র্যাক', nav_about_us: 'আমাদের সম্পর্কে', nav_contact_us: 'যোগাযোগ', nav_fetch_detail: 'বিবরণ আনুন',
         home_welcome: 'স্মার্টসেবায় স্বাগতম', home_tagline: 'দক্ষ পাবলিক সার্ভিস সমাধানের জন্য আপনার ওয়ান-স্টপ প্ল্যাটফর্ম।', home_mission_title: 'স্মার্টসেবা', home_mission_text: '"আমাদের সমাধান একটি ত্রিগুণ প্রভাব ফেলে - সামাজিকভাবে নাগরিকদের ক্ষমতায়ন, অর্থনৈতিকভাবে সম্পদ সংরক্ষণ এবং পরিবেশগতভাবে পরিষ্কার এবং সবুজ সম্প্রদায় তৈরি করা।"',
         features_title: '🌐 স্মার্টসেবা - নাগরিক বৈশিষ্ট্য',
         feature1_title: 'সহজ সমস্যা রিপোর্টিং', feature1_desc: 'ছবি, জিপিএস অবস্থান, পাঠ্য বা ভয়েস নোট সহ অভিযোগ জমা দিন।',

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Contractor Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* Dark 3D Animated Background */
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at center, #0f2027, #203a43, #2c5364);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .background {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: floatUp 15s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(100vh) scale(0.5);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* Form Container */
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px 30px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      animation: fadeInUp 1s ease;
+      z-index: 2;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(91,134,229,0.8);
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .input-group i {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      color: #bbb;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 12px 12px 38px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #36d1dc;
+      box-shadow: 0 0 10px rgba(54,209,220,0.6);
+    }
+
+    input:focus ~ i {
+      color: #36d1dc;
+    }
+
+    label {
+      position: absolute;
+      top: 12px;
+      left: 40px;
+      font-size: 14px;
+      color: #aaa;
+      background: transparent;
+      padding: 0 4px;
+      transition: 0.3s ease;
+      pointer-events: none;
+    }
+
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -10px;
+      left: 35px;
+      font-size: 12px;
+      color: #36d1dc;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #36d1dc, #5b86e5);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(91,134,229,0.5);
+    }
+
+    .success {
+      margin-top: 15px;
+      text-align: center;
+      color: #7CFC00;
+      font-weight: bold;
+      display: none;
+      animation: popIn 0.6s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .back-home {
+      margin-top: 15px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      color: #36d1dc;
+      transition: 0.3s;
+    }
+
+    .back-home:hover {
+      color: #5b86e5;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 30px 20px;
+      }
+      input {
+        font-size: 14px;
+        padding: 10px 10px 10px 35px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Background Circles -->
+  <div class="background" id="background"></div>
+
+  <div class="container">
+    <h2><%= category %> Contractor Login</h2>
+    <form id="contractorLoginForm">
+      <div class="input-group">
+        <i class="fas fa-tag"></i>
+        <input type="text" id="category-display" value="<%= category %>" readonly required>
+        <input type="hidden" id="category" name="category" value="<%= category %>">
+      </div>
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="contractorName" placeholder=" " required>
+        <label for="contractorName">Contractor Name</label>
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-map-marker-alt"></i>
+        <input type="text" id="serviceArea" placeholder=" " required>
+        <label for="Ward no">Ward No.</label>
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-phone"></i>
+        <input type="tel" id="mobile" placeholder=" " required>
+        <label for="mobile">Mobile No.</label>
+      </div>
+
+      <button type="button" id="generateOtpBtn">Generate OTP</button>
+
+      <div class="input-group">
+        <i class="fas fa-key"></i>
+        <input type="text" id="otpInput" placeholder=" " required>
+        <label for="otpInput">Enter OTP</label>
+      </div>
+
+      <button type="submit">Login</button>
+      <div class="success" id="successMessage">✅ Login Successful!</div>
+    </form>
+    <a href="/" class="back-home">⬅ Back to Home</a>
+  </div>
+
+  <script>
+    // Floating Circles Background Generator
+    const bg = document.getElementById("background");
+    for (let i = 0; i < 30; i++) {
+      const circle = document.createElement("div");
+      circle.classList.add("circle");
+      let size = Math.random() * 60 + 20; // circle size
+      circle.style.width = size + "px";
+      circle.style.height = size + "px";
+      circle.style.left = Math.random() * window.innerWidth + "px";
+      circle.style.animationDuration = (10 + Math.random() * 20) + "s";
+      circle.style.background = `rgba(255,255,255,${Math.random() * 0.15})`;
+      bg.appendChild(circle);
+    }
+
+    // OTP Logic
+    function generateOTP() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    const otpInput = document.getElementById('otpInput');
+    const generateOtpBtn = document.getElementById('generateOtpBtn');
+    const form = document.getElementById('contractorLoginForm');
+    const successMsg = document.getElementById('successMessage');
+
+    let currentOTP = '';
+
+    generateOtpBtn.addEventListener('click', () => {
+      currentOTP = generateOTP();
+      alert(`Your OTP is: ${currentOTP}`);
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const enteredOTP = otpInput.value.trim();
+
+      if (!currentOTP) {
+        alert("Please generate OTP first.");
+        return;
+      }
+
+      if (enteredOTP !== currentOTP) {
+        alert("Invalid OTP.");
+        return;
+      }
+
+      // On successful login, show message and redirect
+      successMsg.style.display = 'block'; 
+      // Redirect to the water dashboard after a short delay
+      setTimeout(() => { window.location.href = '/WaterDashboard'; }, 1000);
+    });
+  </script>
+</body>
+</html>

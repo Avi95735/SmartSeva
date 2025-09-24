@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Contractor Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { margin: 0; font-family: "Poppins", sans-serif; background: #f5f7fa; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1e3a8a; padding: 20px 40px; text-align: center; font-size: 1.5rem; font-weight: 600; color: #fff; }
+    .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px 40px; }
+    .card { background: #ffffff; border-radius: 10px; padding: 20px; border: 1px solid #e0e0e0; text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .card h3 { margin: 0; font-size: 1.2rem; margin-bottom: 10px; color: #1e3a8a; }
+    .card .count { font-size: 2rem; font-weight: bold; margin-top: 5px; }
+    section { padding: 20px 40px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s ease, opacity 0.6s ease, transform 0.6s ease; }
+    section.active { max-height: 2000px; opacity: 1; }
+    section h2 { margin-bottom: 15px; color: #1e3a8a; font-size: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e0e0e0; }
+    table th, table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eaeaea; }
+    table th { background: #f1f5f9; color: #1e3a8a; font-weight: 600; }
+    table tr:hover { background: #f9fafb; transition: 0.3s; }
+    .media-link { color: #2563eb; text-decoration: none; font-weight: 500; }
+    .media-link:hover { text-decoration: underline; }
+    .btn-contract, .btn-upload { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; font-size: 14px; }
+    .btn-contract:hover, .btn-upload:hover:not(:disabled) { background: #1e40af; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .btn-contract:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right:0; bottom:0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
+    .modal { background: #fff; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.3); animation: popIn 0.4s ease; }
+    .modal h3 { margin-bottom: 20px; color: #1e3a8a; }
+    .modal button { padding: 10px 20px; margin: 5px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-confirm { background: #10b981; color: #fff; }
+    .btn-cancel { background: #ef4444; color: #fff; }
+    @keyframes popIn { from { transform: scale(0.8); opacity:0;} to { transform: scale(1); opacity:1;} }
+
+    @media (max-width: 768px){
+      table, thead, tbody, th, td, tr { display: block; }
+      thead tr { display: none; }
+      tr { margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; padding: 10px; background: #fff; }
+      td { display: flex; justify-content: space-between; padding: 8px; font-size: 14px; }
+      td::before { content: attr(data-label); font-weight: bold; color: #1e3a8a; }
+    }
+  </style>
+  <style>
+    /* Modern Animations */
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      animation: slideDown 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .dashboard .card {
+      opacity: 0;
+      animation: fadeInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Staggered delay for cards */
+    .dashboard .card:nth-child(1) { animation-delay: 0.2s; }
+    .dashboard .card:nth-child(2) { animation-delay: 0.3s; }
+    .dashboard .card:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Animate the initially active section's content */
+    section#complaintsSection.active h2,
+    section#complaintsSection.active table {
+      animation: fadeInUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.5s forwards;
+    }
+  </style>
+  <style>
+    /* Back to Home Button */
+    .back-to-home {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background-color: #2563eb;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, background-color 0.3s ease;
+      z-index: 101; /* Above modal */
+      animation: fadeInFromBottom 0.5s 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    .back-to-home:hover {
+      transform: scale(1.1);
+      background-color: #1e40af;
+    }
+
+    @keyframes fadeInFromBottom {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<header>💧 Water Contractor Dashboard</header>
+
+<div class="dashboard">
+  <div class="card" data-section="complaintsSection">
+    <h3>Complaints</h3><div class="count" id="complaintsCount"><%= complaints.length %></div>
+  </div>
+  <div class="card" data-section="assignedSection">
+    <h3>Assigned Contracts</h3><div class="count" id="assignedCount"><%= assigned.length %></div>
+  </div>
+  <div class="card" data-section="completedSection">
+    <h3>Completed Contracts</h3><div class="count" id="completedCount"><%= completed.length %></div>
+  </div>
+</div>
+
+<!-- Complaints Section -->
+<section id="complaintsSection" class="active">
+  <h2>Complaints</h2>
+  <table>
+    <thead>
+      <tr><th>Case ID</th><th>Subject</th><th>Description</th><th>Location</th><th>Media</th><th>Deadline</th><th>Action</th></tr>
+    </thead>
+    <tbody id="complaintsTable">
+      <% complaints.forEach(c => { %>
+      <tr id="complaint-row-<%= c.id %>">
+        <td data-label="Case ID"><%= c.case_id %></td>
+        <td data-label="Subject"><%= c.subject %></td>
+        <td data-label="Description"><%= c.description %></td>
+        <td data-label="Location"><%= c.location %></td>
+        <td data-label="Media">
+          <% if (c.image_path) { %>
+            <a href="<%= c.image_path %>" class="media-link" target="_blank">View</a>
+          <% } else { %> N/A <% } %>
+        </td>
+        <td data-label="Deadline"><%= c.deadline ? new Date(c.deadline).toLocaleDateString() : 'N/A' %></td>
+        <td data-label="Action">
+          <button class="btn-contract" onclick="takeContract('<%= c.id %>')">Take Contract</button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<!-- Assigned Section -->
+<section id="assignedSection">
+  <h2>Assigned Contracts</h2>
+  <table>
+    <thead>
+      <tr><th>Case ID</th><th>Subject</th><th>Description</th><th>Location</th><th>Media</th><th>Deadline</th><th>Report</th><th>Upload Proof</th></tr>
+    </thead>
+    <tbody id="assignedTable">
+      <% assigned.forEach(a => { %>
+      <tr id="assigned-row-<%= a.id %>">
+        <td data-label="Case ID"><%= a.case_id %></td>
+        <td data-label="Subject"><%= a.subject %></td>
+        <td data-label="Description"><%= a.description %></td>
+        <td data-label="Location"><%= a.location %></td>
+        <td data-label="Media">
+          <% if (a.image_path) { %>
+            <a href="<%= a.image_path %>" class="media-link" target="_blank">View</a>
+          <% } else { %> N/A <% } %>
+        </td>
+        <td data-label="Deadline"><%= a.deadline ? new Date(a.deadline).toLocaleDateString() : 'N/A' %></td>
+        <td data-label="Report">
+          <button class="btn-upload" onclick="openReportForm('<%= a.id %>', '<%= a.case_id %>')">Report</button>
+        </td>
+        <td data-label="Upload Proof">
+          <button class="btn-upload" onclick="triggerUpload('<%= a.id %>')">Upload Proof</button>
+          <input type="file" id="file-input-<%= a.id %>" style="display: none;" accept="image/*" onchange="uploadProof('<%= a.id %>', this)">
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<!-- Completed Section -->
+<section id="completedSection">
+  <h2>Completed Contracts</h2>
+  <table>
+    <thead>
+      <tr><th>Case ID</th><th>Subject</th><th>Description</th><th>Location</th><th>Media</th><th>Deadline</th><th>Finalize Date</th></tr>
+    </thead>
+    <tbody id="completedTable">
+      <% completed.forEach(c => { %>
+      <tr>
+        <td data-label="Case ID"><%= c.case_id %></td>
+        <td data-label="Subject"><%= c.subject %></td>
+        <td data-label="Description"><%= c.description %></td>
+        <td data-label="Location"><%= c.location %></td>
+        <td data-label="Media">
+          <% if (c.contractor_proof_path) { %>
+            <a href="<%= c.contractor_proof_path %>" class="media-link" target="_blank">View Proof</a>
+          <% } else { %> N/A <% } %>
+        </td>
+        <td data-label="Deadline"><%= c.deadline ? new Date(c.deadline).toLocaleDateString() : 'N/A' %></td>
+        <td data-label="Finalize Date"><%= c.completed_at ? new Date(c.completed_at).toLocaleDateString() : 'N/A' %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<!-- Report Modal -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <h3>Submit Report</h3>
+    <form id="reportForm">
+      <input type="hidden" id="report-complaint-id" name="complaintId">
+      <div style="margin-bottom:10px; text-align:left;">
+        <label>Case ID:</label>
+        <input type="text" id="report-case-id" name="caseId" readonly style="width:100%; padding:6px;">
+      </div>
+      <div style="margin-bottom:10px; text-align:left;">
+        <label>Date:</label>
+        <input type="date" id="report-date" name="date" style="width:100%; padding:6px;" required>
+      </div>
+      <div style="margin-bottom:10px; text-align:left;">
+        <label>Description:</label>
+        <textarea id="report-description" name="description" style="width:100%; padding:6px;" required></textarea>
+      </div>
+      <div style="margin-bottom:10px; text-align:left;">
+        <label>Upload Report (Image):</label>
+        <input type="file" id="report-file" name="reportFile" accept="image/*" capture="environment" required>
+      </div>
+      <button type="submit" class="btn-confirm">Submit</button>
+      <button type="button" class="btn-cancel" onclick="closeReportForm()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<a href="/" class="back-to-home" title="Back to Home">
+  <i class="fas fa-home"></i>
+</a>
+
+<script>
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+        const sectionId = card.getAttribute('data-section');
+        document.querySelectorAll('section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById(sectionId).classList.add('active');
+    });
+  });
+
+  async function takeContract(complaintId) {
+    if (!confirm('Are you sure you want to take this contract?')) return;
+
+    try {
+      const response = await fetch(`/contractor/take-contract/${complaintId}`, {
+        method: 'POST',
+      });
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        alert('Contract taken successfully!');
+        
+        // Move the row from Complaints table to Assigned table
+        const row = document.getElementById(`complaint-row-${complaintId}`);
+        if (row) {
+          const newRow = createAssignedRow(result.complaint);
+          document.getElementById('assignedTable').appendChild(newRow);
+          row.remove();
+
+          // Update counts
+          updateCount('complaintsCount', -1);
+          updateCount('assignedCount', 1);
+        }
+      } else {
+        alert(`Failed to take contract: ${result.message}`);
+      }
+    } catch (error) {
+      console.error('Error taking contract:', error);
+      alert('An error occurred. Please try again.');
+    }
+  }
+
+  function triggerUpload(complaintId) {
+    document.getElementById(`file-input-${complaintId}`).click();
+  }
+
+  async function uploadProof(complaintId, inputElement) {
+    if (!inputElement.files || inputElement.files.length === 0) return;
+
+    const file = inputElement.files[0];
+    const formData = new FormData();
+    formData.append('proofImage', file);
+
+    const row = document.getElementById(`assigned-row-${complaintId}`);
+    const actionCell = row.querySelector('td[data-label="Upload Status"]');
+    const originalButton = actionCell.innerHTML;
+    actionCell.innerHTML = 'Uploading...';
+
+    try {
+      const response = await fetch(`/contractor/complete-work/${complaintId}`, {
+        method: 'POST', body: formData,
+      });
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        alert('Proof uploaded successfully. The complaint is now marked as completed.');
+        
+        // Move row to completed table
+        const newRow = createCompletedRow(result.complaint);
+        document.getElementById('completedTable').appendChild(newRow);
+        row.remove();
+
+        // Update counts
+        updateCount('assignedCount', -1);
+        updateCount('completedCount', 1);
+      } else {
+        alert(`Upload failed: ${result.message}`);
+        actionCell.innerHTML = originalButton;
+      }
+    } catch (error) {
+      console.error('Error uploading proof:', error);
+      alert('An error occurred during the upload. Please try again.');
+      actionCell.innerHTML = originalButton;
+    }
+  }
+
+  function updateCount(elementId, change) {
+    const el = document.getElementById(elementId);
+    if (el) el.textContent = parseInt(el.textContent, 10) + change;
+  }
+
+  function createAssignedRow(c) {
+    const tr = document.createElement('tr');
+    tr.id = `assigned-row-${c.id}`;
+    tr.innerHTML = `
+      <td data-label="Case ID">${c.case_id}</td>
+      <td data-label="Subject">${c.subject}</td>
+      <td data-label="Description">${c.description}</td>
+      <td data-label="Location">${c.location}</td>
+      <td data-label="Media">${c.image_path ? `<a href="${c.image_path}" class="media-link" target="_blank">View</a>` : 'N/A'}</td>
+      <td data-label="Deadline">${c.deadline ? new Date(c.deadline).toLocaleDateString() : 'N/A'}</td>
+      <td data-label="Report">
+        <button class="btn-upload" onclick="openReportForm('${c.id}', '${c.case_id}')">Report</button>
+      </td>
+      <td data-label="Upload Proof">
+        <button class="btn-upload" onclick="triggerUpload('${c.id}')">Upload Proof</button>
+        <input type="file" id="file-input-${c.id}" style="display: none;" accept="image/*" onchange="uploadProof('${c.id}', this)">
+      </td>
+    `;
+    return tr;
+  }
+
+  function createCompletedRow(c) {
+    const tr = document.createElement('tr');
+    tr.id = `completed-row-${c.id}`;
+    tr.innerHTML = `
+      <td data-label="Case ID">${c.case_id}</td>
+      <td data-label="Subject">${c.subject}</td>
+      <td data-label="Description">${c.description}</td>
+      <td data-label="Location">${c.location}</td>
+      <td data-label="Media">${c.contractor_proof_path ? `<a href="${c.contractor_proof_path}" class="media-link" target="_blank">View Proof</a>` : 'N/A'}</td>
+      <td data-label="Deadline">${c.deadline ? new Date(c.deadline).toLocaleDateString() : 'N/A'}</td>
+      <td data-label="Finalize Date">${c.completed_at ? new Date(c.completed_at).toLocaleDateString() : 'N/A'}</td>
+    `;
+    return tr;
+  }
+
+  function openReportForm(complaintId, caseId) {
+    document.getElementById("report-complaint-id").value = complaintId;
+    document.getElementById("report-case-id").value = caseId;
+    document.getElementById("reportModal").style.display = "flex";
+  }
+
+  function closeReportForm() {
+    document.getElementById("reportForm").reset();
+    document.getElementById("reportModal").style.display = "none";
+  }
+
+  document.getElementById("reportForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const complaintId = document.getElementById("report-complaint-id").value;
+
+    try {
+      const response = await fetch(`/contractor/submit-report/${complaintId}`, {
+        method: "POST",
+        body: formData
+      });
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        alert("Report submitted successfully!");
+        closeReportForm();
+      } else {
+        alert("Failed to submit report: " + result.message);
+      }
+    } catch (err) {
+      console.error("Error:", err);
+      alert("An error occurred while submitting the report.");
+    }
+  });
+</script>
+</body>
+</html> 
